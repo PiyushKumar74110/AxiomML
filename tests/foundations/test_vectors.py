@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+
 from axiomml.foundations.linear_algebra.vectors import (
     add_vectors,
     create_vector,

@@ -50,7 +50,7 @@ def update_centroids(
     k: int,
     rng: np.random.Generator | None = None,
 ) -> np.ndarray:
-    """Recompute cluster centroids as the mean of assigned points, handling empty clusters."""
+    """Recompute cluster centroids as means, handling empty clusters."""
     generator = rng if rng is not None else np.random.default_rng()
     n_features = X.shape[1]
     new_centroids = np.zeros((k, n_features), dtype=float)

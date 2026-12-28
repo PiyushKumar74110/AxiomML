@@ -47,3 +47,8 @@ def test_create_vector_rejects_non_1d_input():
 def test_add_vectors_rejects_different_dimensions():
     with pytest.raises(ValueError):
         add_vectors([1, 2], [3, 4, 5])
+
+
+def test_subtract_vectors_rejects_different_dimensions():
+    with pytest.raises(ValueError):
+        subtract_vectors([1, 2], [3, 4, 5])

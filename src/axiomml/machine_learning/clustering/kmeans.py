@@ -1,7 +1,14 @@
+"""K-Means clustering with Lloyd's algorithm.
+
+:func:`kmeans` runs the full algorithm. The helper functions expose its
+individual steps so that each one can be studied on its own.
+"""
+
 import numpy as np
 
 
 def _validate_inputs(X: np.ndarray, k: int, max_iter: int, tol: float) -> np.ndarray:
+    """Validate the arguments of :func:`kmeans` and return ``X`` as a float array."""
     try:
         arr = np.asarray(X, dtype=float)
     except (TypeError, ValueError) as exc:
@@ -34,7 +41,27 @@ def _validate_inputs(X: np.ndarray, k: int, max_iter: int, tol: float) -> np.nda
 def initialize_centroids(
     X: np.ndarray, k: int, random_state: int | np.random.Generator | None = None
 ) -> np.ndarray:
-    """Select k initial centroids from X using a reproducible random generator."""
+    """Choose ``k`` different samples from ``X`` as the initial centroids.
+
+    Parameters
+    ----------
+    X : array-like of shape (n_samples, n_features)
+        Samples to choose from.
+    k : int
+        Number of centroids, from 1 to ``n_samples``.
+    random_state : int, numpy.random.Generator or None, default=None
+        Seed or generator. Pass an integer for reproducible results.
+
+    Returns
+    -------
+    numpy.ndarray of shape (k, n_features)
+        Copies of the chosen samples.
+
+    Raises
+    ------
+    ValueError
+        If ``X`` is not a non-empty 2D array, or if ``k`` is out of range.
+    """
     arr = np.asarray(X, dtype=float)
     if arr.ndim != 2 or arr.shape[0] == 0 or arr.shape[1] == 0:
         raise ValueError("X must be a non-empty 2D array.")
@@ -53,7 +80,33 @@ def initialize_centroids(
 
 
 def assign_clusters(X: np.ndarray, centroids: np.ndarray) -> np.ndarray:
-    """Assign each sample in X to the index of the nearest centroid."""
+    """Assign each sample to its nearest centroid.
+
+    Distance is squared Euclidean. A tie goes to the centroid with the lowest index.
+
+    Parameters
+    ----------
+    X : array-like of shape (n_samples, n_features)
+        Samples to assign.
+    centroids : array-like of shape (k, n_features)
+        Cluster centers.
+
+    Returns
+    -------
+    numpy.ndarray of shape (n_samples,)
+        Index of the nearest centroid for each sample.
+
+    Raises
+    ------
+    ValueError
+        If either input is empty or not 2D, or if their feature counts differ.
+
+    Examples
+    --------
+    >>> from axiomml.machine_learning.clustering import assign_clusters
+    >>> print(assign_clusters([[0, 0], [1, 0], [9, 9]], [[0, 0], [10, 10]]))
+    [0 0 1]
+    """
     X_arr = np.asarray(X, dtype=float)
     centroid_arr = np.asarray(centroids, dtype=float)
     if X_arr.ndim != 2 or centroid_arr.ndim != 2:
@@ -74,7 +127,41 @@ def update_centroids(
     k: int,
     rng: np.random.Generator | None = None,
 ) -> np.ndarray:
-    """Recompute cluster centroids as means, handling empty clusters."""
+    """Move each centroid to the mean of its assigned samples.
+
+    A cluster with no samples is given a randomly chosen sample from ``X`` as its
+    new centroid.
+
+    Parameters
+    ----------
+    X : array-like of shape (n_samples, n_features)
+        Samples being clustered.
+    labels : array-like of shape (n_samples,)
+        Cluster index of each sample, from 0 to ``k - 1``.
+    k : int
+        Number of clusters.
+    rng : numpy.random.Generator or None, default=None
+        Generator used to refill empty clusters. ``None`` creates an unseeded
+        one, so the result is not reproducible if a cluster is empty.
+
+    Returns
+    -------
+    numpy.ndarray of shape (k, n_features)
+        Updated centroids.
+
+    Raises
+    ------
+    ValueError
+        If the inputs have the wrong shape, ``k`` is not a positive integer, or
+        a label is out of range.
+
+    Examples
+    --------
+    >>> from axiomml.machine_learning.clustering import update_centroids
+    >>> print(update_centroids([[0, 0], [2, 0], [9, 9]], [0, 0, 1], k=2))
+    [[1. 0.]
+     [9. 9.]]
+    """
     X_arr = np.asarray(X, dtype=float)
     label_arr = np.asarray(labels)
     if X_arr.ndim != 2 or X_arr.shape[0] == 0:
@@ -104,7 +191,35 @@ def update_centroids(
 def calculate_inertia(
     X: np.ndarray, labels: np.ndarray, centroids: np.ndarray
 ) -> float:
-    """Calculate within-cluster sum of squared distances (inertia)."""
+    """Calculate the within-cluster sum of squared distances (inertia).
+
+    Lower inertia means that samples lie closer to their centroids.
+
+    Parameters
+    ----------
+    X : array-like of shape (n_samples, n_features)
+        Clustered samples.
+    labels : array-like of int, shape (n_samples,)
+        Index of the centroid assigned to each sample.
+    centroids : array-like of shape (k, n_features)
+        Cluster centers.
+
+    Returns
+    -------
+    float
+        Sum of squared distances from each sample to its centroid.
+
+    Raises
+    ------
+    ValueError
+        If the inputs have incompatible shapes or a label is out of range.
+
+    Examples
+    --------
+    >>> from axiomml.machine_learning.clustering import calculate_inertia
+    >>> calculate_inertia([[0, 0], [2, 0]], [0, 0], [[1, 0]])
+    2.0
+    """
     X_arr = np.asarray(X, dtype=float)
     label_arr = np.asarray(labels)
     centroid_arr = np.asarray(centroids, dtype=float)
@@ -128,7 +243,56 @@ def kmeans(
     tol: float = 1e-4,
     random_state: int | np.random.Generator | None = None,
 ) -> tuple[np.ndarray, np.ndarray, float]:
-    """Run K-Means clustering and return (centroids, labels, inertia)."""
+    """Group samples into ``k`` clusters.
+
+    The algorithm alternates between assigning samples to their nearest centroid
+    and moving each centroid to the mean of its samples. It stops when the
+    centroids move by no more than ``tol``, or after ``max_iter`` iterations.
+
+    Parameters
+    ----------
+    X : array-like of shape (n_samples, n_features)
+        Finite numeric samples.
+    k : int
+        Number of clusters, from 1 to ``n_samples``.
+    max_iter : int, default=300
+        Maximum number of iterations.
+    tol : float, default=1e-4
+        Largest total centroid movement (Frobenius norm) that counts as
+        converged.
+    random_state : int, numpy.random.Generator or None, default=None
+        Seed or generator. Pass an integer for reproducible results.
+
+    Returns
+    -------
+    centroids : numpy.ndarray of shape (k, n_features)
+        Final cluster centers.
+    labels : numpy.ndarray of shape (n_samples,)
+        Cluster index of each sample.
+    inertia : float
+        Sum of squared distances from each sample to its centroid.
+
+    Raises
+    ------
+    ValueError
+        If ``X`` is not a non-empty 2D array of finite numbers, or if another
+        argument is out of range.
+
+    Notes
+    -----
+    The result depends on the initial centroids and may be a local optimum. Try
+    several seeds and keep the result with the lowest inertia.
+
+    Examples
+    --------
+    >>> from axiomml.machine_learning.clustering import kmeans
+    >>> X = [[1.0, 2.0], [1.5, 1.8], [8.0, 8.5], [9.0, 9.0]]
+    >>> centroids, labels, inertia = kmeans(X, k=2, random_state=42)
+    >>> bool(labels[0] == labels[1] and labels[2] == labels[3])
+    True
+    >>> round(inertia, 3)
+    0.77
+    """
     arr = _validate_inputs(X, k, max_iter, tol)
     rng = (
         random_state

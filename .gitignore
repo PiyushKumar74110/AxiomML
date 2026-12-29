@@ -6,11 +6,33 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+docs/_build/
 
 # Virtual environments
 .venv/
+venv/
+env/
 
-# Tool caches
+# Secrets
+.env
+
+# Test and tool output
+.coverage
+.coverage.*
+htmlcov/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
 .ipynb_checkpoints/
+
+# Personal editor and tool settings
+.vscode/
+.idea/
+.claude/settings.local.json
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Dependencies are pinned in requirements.txt
+uv.lock

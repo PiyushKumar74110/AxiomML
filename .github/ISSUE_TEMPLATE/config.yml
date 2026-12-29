@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Contributing guide
+    url: https://github.com/PiyushKumar74110/AxiomML/blob/main/CONTRIBUTING.md
+    about: Read the workflow and standards before you start on a contribution.

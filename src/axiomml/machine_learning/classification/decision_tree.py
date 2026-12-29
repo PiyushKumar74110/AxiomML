@@ -48,6 +48,7 @@ class _Node:
 
     @property
     def is_leaf(self) -> bool:
+        """Whether this node holds a prediction instead of a split."""
         return self.value is not None
 
 
@@ -64,6 +65,35 @@ class DecisionTreeClassifier:
         predicting the majority class.
     min_samples_split : int, default=2
         Minimum number of samples required to attempt splitting a node.
+
+    Attributes
+    ----------
+    classes_ : numpy.ndarray or None
+        Sorted unique class labels seen by :meth:`fit`; ``None`` before fitting.
+    n_features_in_ : int or None
+        Number of features seen by :meth:`fit`; ``None`` before fitting.
+
+    Raises
+    ------
+    ValueError
+        If a parameter has an unsupported value.
+
+    Notes
+    -----
+    Splits are chosen greedily, one node at a time. If several splits have the
+    same gain, the first one found is kept. If classes are tied in a leaf, the one
+    that sorts first is predicted.
+
+    Examples
+    --------
+    >>> from axiomml.machine_learning.classification import DecisionTreeClassifier
+    >>> X = [[1.0, 2.0], [1.5, 1.8], [5.0, 8.0], [6.0, 9.0]]
+    >>> y = [0, 0, 1, 1]
+    >>> tree = DecisionTreeClassifier(max_depth=3).fit(X, y)
+    >>> print(tree.predict([[1.1, 1.5], [7.0, 8.2]]))
+    [0 1]
+    >>> tree.score(X, y)
+    1.0
     """
 
     def __init__(
@@ -179,7 +209,9 @@ class DecisionTreeClassifier:
         )
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> DecisionTreeClassifier:
-        """Fit the decision tree classifier on numeric features ``X`` and labels ``y``.
+        """Build the tree from training data.
+
+        Calling ``fit`` again replaces the existing tree.
 
         Parameters
         ----------
@@ -190,8 +222,14 @@ class DecisionTreeClassifier:
 
         Returns
         -------
-        self : DecisionTreeClassifier
-            Fitted estimator.
+        DecisionTreeClassifier
+            The fitted classifier itself, so calls can be chained.
+
+        Raises
+        ------
+        ValueError
+            If ``X`` is not a non-empty 2D numeric array, or if ``y`` is not 1D
+            with one label per sample.
         """
         try:
             X_arr = np.asarray(X, dtype=float)
@@ -235,8 +273,16 @@ class DecisionTreeClassifier:
 
         Returns
         -------
-        np.ndarray of shape (n_samples,)
+        numpy.ndarray of shape (n_samples,)
             Predicted class labels.
+
+        Raises
+        ------
+        RuntimeError
+            If the classifier has not been fitted.
+        ValueError
+            If ``X`` is not a non-empty 2D numeric array with the number of
+            features seen during fitting.
         """
         if self._root is None or self.n_features_in_ is None:
             raise RuntimeError(
@@ -260,7 +306,27 @@ class DecisionTreeClassifier:
         return np.asarray([self._predict_one(row, self._root) for row in X_arr])
 
     def score(self, X: np.ndarray, y: np.ndarray) -> float:
-        """Return the mean classification accuracy on ``(X, y)``."""
+        """Return the classification accuracy on ``(X, y)``.
+
+        Parameters
+        ----------
+        X : array-like of shape (n_samples, n_features)
+            Numeric input samples.
+        y : array-like of shape (n_samples,)
+            True class labels.
+
+        Returns
+        -------
+        float
+            Fraction of samples predicted correctly, from 0 to 1.
+
+        Raises
+        ------
+        RuntimeError
+            If the classifier has not been fitted.
+        ValueError
+            If ``X`` is invalid, or if ``y`` is not 1D with one label per sample.
+        """
         y_arr = np.asarray(y)
         preds = self.predict(X)
         if y_arr.ndim != 1 or y_arr.shape[0] != preds.shape[0]:

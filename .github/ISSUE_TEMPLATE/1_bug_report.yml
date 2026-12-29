@@ -1,0 +1,61 @@
+name: Bug report
+description: Report an error, a crash or an incorrect result.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for the report. A short example that reproduces the problem helps most.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem, and what you expected instead. If a numerical result is wrong, give the correct value and how you know it.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Code to reproduce it
+      description: The smallest complete example you can make, including imports and data. It is formatted as Python automatically.
+      placeholder: |
+        from axiomml.machine_learning.clustering import kmeans
+
+        centroids, labels, inertia = kmeans([[1.0, 2.0], [8.0, 9.0]], k=2, random_state=0)
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or full error message
+      render: text
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Linear algebra
+        - Calculus
+        - Information theory
+        - Optimization
+        - Loss functions
+        - Regression
+        - Classification
+        - Clustering
+        - Installation or packaging
+        - Other or not sure
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Your operating system, Python version, NumPy version, and the AxiomML version or commit.
+      placeholder: |
+        OS: Windows 11
+        Python: 3.13.3
+        NumPy: 2.5.5
+        AxiomML: 0.1.0
+    validations:
+      required: true

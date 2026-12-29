@@ -1,0 +1,71 @@
+name: Algorithm proposal
+description: Propose a new algorithm or mathematical concept.
+title: "[Algorithm]: "
+labels: ["enhancement", "mathematics", "implementation"]
+body:
+  - type: markdown
+    attributes:
+      value: Please search the existing issues first, and agree on the approach here before writing a large implementation.
+  - type: input
+    id: name
+    attributes:
+      label: Algorithm or concept
+      placeholder: Linear regression by ordinary least squares
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Linear algebra
+        - Calculus
+        - Probability
+        - Information theory
+        - Optimization
+        - Classification
+        - Clustering
+        - Regression
+        - Loss functions
+        - Deep learning
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Why does it belong in AxiomML?
+      description: What would a learner understand better by reading it?
+    validations:
+      required: true
+  - type: textarea
+    id: mathematics
+    attributes:
+      label: Mathematics
+      description: The key equations, with a short explanation. LaTeX between dollar signs is supported.
+      placeholder: |
+        Minimize $\lVert y - Xw \rVert^2$, which gives the normal equations $X^\top X w = X^\top y$.
+    validations:
+      required: true
+  - type: textarea
+    id: interface
+    attributes:
+      label: Proposed interface
+      description: How would someone call it?
+      render: python
+  - type: textarea
+    id: validation
+    attributes:
+      label: How can the result be checked?
+      description: For example, a hand-worked case, a known analytical value, or another library.
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Papers, books or lecture notes.
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to implement this myself.

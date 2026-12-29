@@ -71,7 +71,44 @@ from axiomml.foundations.calculus.derivatives import central_difference
 print(central_difference(math.sin, 0.5))  # approximately cos(0.5) = 0.87758
 ```
 
-Read more in the [numerical differentiation guide](docs/numerical_differentiation.md).
+Read more in the [numerical differentiation guide](docs/guides/numerical_differentiation.md).
+
+### Linear regression
+
+<img src="docs/assets/regression.svg" width="100%" alt="A white fitted line through pale blue points, with a vertical blue line showing the error at each point.">
+
+<sub>Each blue line is one mistake. The white line is the one that makes their squares add up to the least.</sub>
+
+> *Which straight line fits best?*
+
+$$\min_{w, b} \sum_i (y_i - w^\top x_i - b)^2$$
+
+```python
+from axiomml.machine_learning.regression import LinearRegression
+
+model = LinearRegression().fit([[0], [1], [2]], [1, 3, 5])
+print(model.predict([[3]]).round(4))  # [7.]
+```
+
+### Logistic regression
+
+<img src="docs/assets/logistic.svg" width="100%" alt="An S-shaped white probability curve rising between hollow points of one class and filled points of the other.">
+
+<sub>The curve is the model's confidence, trained with AxiomML's own gradient descent.</sub>
+
+> *How sure are you?*
+
+$$P(y = 1 \mid x) = \frac{1}{1 + e^{-(w^\top x + b)}}$$
+
+```python
+from axiomml.machine_learning.classification import LogisticRegression
+
+X = [[-2.0], [-1.0], [1.0], [2.0]]
+y = ["no", "no", "yes", "yes"]
+
+model = LogisticRegression().fit(X, y)
+print(model.predict([[-1.5], [1.5]]))  # ['no' 'yes']
+```
 
 ### Decision trees
 
@@ -119,10 +156,31 @@ You need Python 3.11 or newer.
 ```bash
 git clone https://github.com/PiyushKumar74110/AxiomML.git
 cd AxiomML
+```
+
+Then create an environment and install AxiomML with either tool.
+
+### With uv
+
+[uv](https://docs.astral.sh/uv/getting-started/installation/) is the faster option.
+
+```bash
+uv venv
+source .venv/bin/activate    # Windows: .venv\Scripts\activate
+uv pip install -e .
+```
+
+### With pip
+
+```bash
 python -m venv .venv
 source .venv/bin/activate    # Windows: .venv\Scripts\activate
 python -m pip install -e .
+```
 
+Check that it works:
+
+```bash
 python examples/kmeans_example.py
 ```
 
@@ -154,17 +212,21 @@ flowchart LR
     classDef done fill:#1552c8,stroke:#2f7bff,color:#ffffff
     classDef open fill:#05070d,stroke:#2f7bff,color:#8fd0ff,stroke-dasharray:5 4
     classDef area fill:#05070d,stroke:#8fd0ff,color:#f2f8ff
-    class LA,CA,CL,KM done
+    class LA,CA,IT,CL,KM,RE,LO,GD done
     class F,M,O,D area
-    class PR,IT,RE,LO,GD,NN,BP,AT open
+    class PR,NN,BP,AT open
 ```
 
 | Working today | Import from |
 | --- | --- |
-| Vector arithmetic | `axiomml.foundations.linear_algebra.vectors` |
-| Matrix arithmetic | `axiomml.foundations.linear_algebra.matrix` |
+| Vector arithmetic, dot product and norm | `axiomml.foundations.linear_algebra.vectors` |
+| Matrix arithmetic, transpose and product | `axiomml.foundations.linear_algebra.matrix` |
 | Finite differences and gradients | `axiomml.foundations.calculus.derivatives` |
-| Decision tree classifier (Gini or entropy) | `axiomml.machine_learning.classification` |
+| Entropy, cross-entropy and KL divergence | `axiomml.information_theory` |
+| Gradient descent | `axiomml.optimization.gradient_descent` |
+| Mean squared error, mean absolute error, binary cross-entropy | `axiomml.machine_learning.loss_functions` |
+| Linear regression | `axiomml.machine_learning.regression` |
+| Decision tree and logistic regression | `axiomml.machine_learning.classification` |
 | K-Means | `axiomml.machine_learning.clustering` |
 
 AxiomML is for learning, not production, and is under active development.
@@ -190,10 +252,26 @@ mathematics, implements it readably, tests it and, where practical, includes an
 example. Start with [CONTRIBUTING.md](CONTRIBUTING.md), then set up the tools:
 
 ```bash
-python -m pip install -e ".[dev]"
+python -m pip install -r requirements.txt    # with uv: uv pip install -r requirements.txt
+python -m pip install -e . --no-deps         # with uv: uv pip install -e . --no-deps
+
 python -m pytest
 ruff check .
 ruff format .
+```
+
+The guides and API reference are built with Sphinx:
+
+```bash
+python -m sphinx -W -b html docs docs/_build/html
+```
+
+`requirements.txt` pins the exact version of every development and documentation
+tool. The dependencies themselves are declared in `pyproject.toml`. After changing
+them there, regenerate the pins with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv pip compile pyproject.toml --all-extras --universal --python-version 3.11 -o requirements.txt
 ```
 
 ## License

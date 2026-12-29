@@ -1,0 +1,36 @@
+name: Documentation or mathematical error
+description: Report something wrong, unclear or missing in the docs, docstrings or equations.
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Where is it?
+      description: A page link, file path or function name.
+      placeholder: docs/guides/kmeans.md
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem
+      options:
+        - Mathematical error
+        - Incorrect or outdated information
+        - Unclear explanation
+        - Missing content
+        - Typo, broken link or formatting
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is the problem?
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested correction
+      description: Include a derivation or reference if the mathematics is wrong.

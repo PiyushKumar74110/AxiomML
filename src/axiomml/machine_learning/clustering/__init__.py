@@ -1,3 +1,5 @@
+"""Clustering algorithms."""
+
 from .kmeans import (
     assign_clusters,
     calculate_inertia,

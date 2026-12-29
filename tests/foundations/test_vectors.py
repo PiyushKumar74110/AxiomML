@@ -4,8 +4,10 @@ import pytest
 from axiomml.foundations.linear_algebra.vectors import (
     add_vectors,
     create_vector,
+    dot_product,
     scalar_multiply,
     subtract_vectors,
+    vector_norm,
 )
 
 
@@ -52,3 +54,18 @@ def test_add_vectors_rejects_different_dimensions():
 def test_subtract_vectors_rejects_different_dimensions():
     with pytest.raises(ValueError):
         subtract_vectors([1, 2], [3, 4, 5])
+
+
+def test_dot_product():
+    assert dot_product([1, 2, 3], [4, 5, 6]) == 32.0
+    assert dot_product([1, 0], [0, 1]) == 0.0
+
+
+def test_dot_product_rejects_different_dimensions():
+    with pytest.raises(ValueError):
+        dot_product([1], [1, 2])
+
+
+def test_vector_norm():
+    assert vector_norm([3, 4]) == 5.0
+    assert vector_norm([0, 0]) == 0.0

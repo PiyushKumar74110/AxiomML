@@ -10,7 +10,8 @@ requires-python = ">=3.11"
 dependencies = ["numpy", "scipy", "matplotlib"]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff"]
+dev = ["pre-commit>=4.7.0", "pytest", "ruff"]
+docs = ["furo", "myst-parser", "sphinx"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -26,8 +27,3 @@ select = ["E", "F", "I", "B", "UP"]
 addopts = "--import-mode=importlib"
 testpaths = ["tests"]
 pythonpath = ["src"]
-
-[dependency-groups]
-dev = [
-    "pre-commit>=4.7.0",
-]

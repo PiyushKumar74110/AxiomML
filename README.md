@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/PiyushKumar74110/AxiomML/actions/workflows/tests.yml"><img src="https://github.com/PiyushKumar74110/AxiomML/actions/workflows/tests.yml/badge.svg" alt="Test status"></a>
+  <a href="https://piyushkumar74110.github.io/AxiomML/"><img src="https://img.shields.io/badge/docs-online-2f7bff?labelColor=05070d" alt="Read the documentation"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-2f7bff?labelColor=05070d" alt="Python 3.11 or newer">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2f7bff?labelColor=05070d" alt="MIT license"></a>
 </p>
@@ -14,6 +15,7 @@
 </p>
 
 <p align="center">
+  <a href="https://piyushkumar74110.github.io/AxiomML/"><b>Documentation</b></a> ·
   <a href="#from-formula-to-code">Formula to code</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#the-map">The map</a> ·

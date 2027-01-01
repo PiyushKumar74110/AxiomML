@@ -31,7 +31,12 @@
    sub_matrix
    scalar_multiply
    transpose
+   transpose_matrix
    multiply_matrix
+   matrix_multiply
+   identity_matrix
+   determinant
+   inverse_matrix
 
 .. automodule:: axiomml.foundations.linear_algebra.matrix
    :members:

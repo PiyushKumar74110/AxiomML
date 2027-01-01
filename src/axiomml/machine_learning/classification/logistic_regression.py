@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from numbers import Real
+
 import numpy as np
 import numpy.typing as npt
 
@@ -41,7 +43,8 @@ class LogisticRegression:
     """Binary classifier that models the probability of a class.
 
     The probability of the second class is ``sigmoid(X @ coef_ + intercept_)``.
-    Training minimizes the mean binary cross-entropy with gradient descent.
+    Gradient descent minimizes the mean binary cross-entropy plus an optional
+    L2 penalty on the weights.
 
     Parameters
     ----------
@@ -51,6 +54,9 @@ class LogisticRegression:
         Maximum number of gradient descent steps.
     tol : float, default=1e-4
         Gradient length that counts as converged.
+    l2 : float, default=0.0
+        Finite, non-negative penalty strength. Adds ``l2 * (w @ w) / 2`` to the
+        loss, where ``w`` excludes the intercept. Zero disables regularization.
 
     Attributes
     ----------
@@ -67,8 +73,8 @@ class LogisticRegression:
     Notes
     -----
     Put features on similar scales before fitting, or training can be slow.
-    There is no regularization. If a line separates the classes perfectly, the
-    weights keep growing until ``max_iter`` is reached.
+    If a line separates the classes perfectly, use a positive ``l2`` to keep
+    the weights from growing without bound.
 
     Invalid training settings raise ``ValueError`` when ``fit`` is called.
 
@@ -82,11 +88,16 @@ class LogisticRegression:
     """
 
     def __init__(
-        self, learning_rate: float = 0.1, max_iter: int = 1000, tol: float = 1e-4
+        self,
+        learning_rate: float = 0.1,
+        max_iter: int = 1000,
+        tol: float = 1e-4,
+        l2: float = 0.0,
     ) -> None:
         self.learning_rate = learning_rate
         self.max_iter = max_iter
         self.tol = tol
+        self.l2 = l2
 
         self.classes_: np.ndarray | None = None
         self.coef_: npt.NDArray[np.float64] | None = None
@@ -121,12 +132,24 @@ class LogisticRegression:
         if classes.size != 2:
             raise ValueError("y must contain exactly two classes.")
 
+        if isinstance(self.l2, bool) or not isinstance(self.l2, Real):
+            raise ValueError("l2 must be a real number.")
+        try:
+            l2 = float(self.l2)
+        except OverflowError as exc:
+            raise ValueError("l2 must be finite.") from exc
+        if not np.isfinite(l2) or self.l2 < 0:
+            raise ValueError("l2 must be a non-negative finite number.")
+
         target = (y_arr == classes[1]).astype(np.float64)
         # A column of ones lets the intercept be learned like any other weight.
         design = np.column_stack([X_arr, np.ones(X_arr.shape[0])])
 
         def loss_gradient(weights: np.ndarray) -> np.ndarray:
-            return design.T @ (sigmoid(design @ weights) - target) / target.size
+            gradient = design.T @ (sigmoid(design @ weights) - target) / target.size
+            if l2 > 0:
+                gradient[:-1] += l2 * weights[:-1]
+            return gradient
 
         weights, path = gradient_descent(
             loss_gradient,

@@ -36,6 +36,26 @@ Setting these to zero has no closed-form solution, so AxiomML uses
 [gradient descent](gradient_descent.md). The loss is convex, so there are no
 misleading local minima.
 
+## L2 regularization
+
+If a line separates the classes perfectly, scaling up its weights and intercept
+makes every prediction more confident without moving the boundary. The loss
+keeps falling, so no finite weights minimize it.
+
+Set `l2` to a positive value $\lambda$ to penalize large weights:
+
+$$J(w, b) = L(w, b) + \frac{\lambda}{2} \sum_j w_j^2$$
+
+Differentiating $\lambda w_j^2 / 2$ gives $\lambda w_j$. The penalty contains
+no $b$, so the intercept gradient stays the same:
+
+$$\nabla_w J = \frac{1}{n} X^\top (p - y) + \lambda w
+\qquad
+\frac{\partial J}{\partial b} = \frac{1}{n} \sum_{i=1}^{n} (p_i - y_i)$$
+
+Only the data loss is averaged over samples. The penalty strength must be
+finite and non-negative. The default `l2=0.0` recovers the original loss.
+
 ## Usage
 
 ```python
@@ -53,12 +73,27 @@ print(model.n_iter_ < model.max_iter)  # True: training converged
 If `n_iter_` equals `max_iter`, training may have stopped early. Raise `max_iter`,
 adjust `learning_rate`, or put the features on similar scales.
 
+On separable data, compare the fitted weights at two penalty strengths:
+
+```python
+from axiomml.machine_learning.classification import LogisticRegression
+
+X = [[-2.0], [-1.0], [1.0], [2.0]]
+y = [0, 0, 1, 1]
+
+for strength in (0.1, 1.0):
+    model = LogisticRegression(l2=strength).fit(X, y)
+    print(strength, model.coef_.round(3))
+```
+
+The weight drops from 1.457 to 0.472. Both models still classify all four
+samples correctly.
+
 ## Limitations
 
 - It supports two classes only.
 - The boundary is linear. A [decision tree](decision_trees.md) can model other shapes.
-- There is no regularization. If a line separates the classes perfectly, no finite
-  weights minimize the loss, and they grow until `max_iter` is reached.
+- A large `l2` can require a smaller `learning_rate` for gradient descent to converge.
 
 See the [classification reference](../api/classification.md) for the full interface.
 
